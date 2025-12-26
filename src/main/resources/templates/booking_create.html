@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование комнаты</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}" class="active">Поиск</a>
+                <a th:href="@{/bookings}">Бронирования</a>
+                <div th:if="${isAuthenticated}">
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}">Войти</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan">Бронирование комнаты</h1>
+            <p th:if="${room}">
+                Вы бронируете: <span th:text="${room.name}">Комната</span>
+            </p>
+        </div>
+
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Выберите дату и время</h2>
+                <p class="form-subtitle">Заполните форму ниже, чтобы забронировать комнату</p>
+            </div>
+
+            <form th:action="@{/bookings/create}" method="post" th:object="${bookingRequest}">
+                <input type="hidden" name="roomId" th:value="${room.id}">
+
+                <div class="form-group">
+                    <label for="startTime">Дата и время начала:</label>
+                    <input type="datetime-local" id="startTime" th:field="*{startTime}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('startTime')}" class="error-message">
+                        <span th:errors="*{startTime}"></span>
+                    </div>
+                    <small class="form-hint">
+                        Выберите дату и время начала бронирования
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="endTime">Дата и время окончания:</label>
+                    <input type="datetime-local" id="endTime" th:field="*{endTime}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('endTime')}" class="error-message">
+                        <span th:errors="*{endTime}"></span>
+                    </div>
+                    <small class="form-hint">
+                        Выберите дату и время окончания бронирования
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Дополнительные пожелания:</label>
+                    <textarea id="notes" th:field="*{notes}" class="form-control" rows="4"
+                        placeholder="Например: нужен проектор, флипчарт и т.д."></textarea>
+                    <small class="form-hint">
+                        Необязательно. Укажите дополнительные требования
+                    </small>
+                </div>
+
+                <div class="room-info-card">
+                    <h3>Информация о комнате:</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Название:</span>
+                            <span class="info-value" th:text="${room.name}">Комната</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Стоимость:</span>
+                            <span class="info-value" th:text="'₽' + ${room.cost} + '/час'">₽1000/час</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Вместимость:</span>
+                            <span class="info-value" th:text="${room.capacity} + ' чел.'">10 чел.</span>
+                        </div>
+                    </div>
+
+                    <div class="room-description" th:if="${room.description}">
+                        <span class="desc-label">Описание:</span>
+                        <p th:text="${room.description}">Описание комнаты</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        Забронировать
+                    </button>
+                    <a th:href="@{/}" class="btn-cancel">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

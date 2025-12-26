@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои бронирования</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}">Поиск</a>
+                <a th:href="@{/bookings}" class="active">Бронирования</a>
+
+                <div th:if="${isAuthenticated}">
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}">Войти</a>
+                </div>
+
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan">Мои бронирования</h1>
+            <p th:if="${username}" class="subtitle">
+                Здравствуйте, <span th:text="${username}"></span>!
+            </p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error">
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="booking-stats" th:if="${totalCount != null}">
+            <div class="stat-box">
+                <span class="stat-label">Всего бронирований:</span>
+                <span class="stat-value" th:text="${totalCount}">0</span>
+            </div>
+        </div>
+
+        <div class="bookings-section">
+            <h2>Список ваших бронирований</h2>
+
+            <div th:if="${bookings != null and !bookings.isEmpty()}">
+                <div class="bookings-list">
+                    <div class="room-card" style="margin-bottom: 12px; max-width: 400px;"
+                        th:each="booking : ${bookings}">
+                        <div class="booking-header">
+                            <h3 class="room-name" th:text="${booking.meetingRoom.name}">
+                                Название комнаты
+                            </h3>
+
+                            <span th:if="${booking.status.name() == 'CONFIRMED'}" style="color: #2acf32; font-weight: bold;"
+                                th:text="${booking.status}">
+                            </span>
+
+                            <span th:if="${booking.status.name() == 'CANCELLED'}"
+                                style="color: #d32f2f; text-decoration: line-through;" th:text="${booking.status}">
+                            </span>
+
+                            <span th:if="${booking.status.name() == 'PENDING'}" style="color: #e9ed02; font-style: italic;"
+                                th:text="${booking.status}">
+                            </span>
+                            
+                        </div>
+
+                        <div>
+                            <div class="detail-row">
+                                <span class="detail-label">Дата и время:</span>
+                                <span class="detail-value">
+                                    <span th:text="${#temporals.format(booking.startTime, 'dd.MM.yyyy HH:mm')}">
+                                        01.01.2024 10:00
+                                    </span>
+                                    <span> - </span>
+                                    <span th:text="${#temporals.format(booking.endTime, 'HH:mm')}">
+                                        12:00
+                                    </span>
+                                </span>
+                            </div>
+
+                            <div class="detail-row" th:if="${booking.meetingRoom.address}">
+                                <span class="detail-label">Адрес:</span>
+                                <span class="detail-value" th:text="${booking.meetingRoom.address}">
+                                    ул. Примерная, д. 1
+                                </span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="detail-label">Стоимость:</span>
+                                <span class="detail-value">
+                                    <span th:text="${#numbers.formatDecimal(
+                                        booking.meetingRoom.cost * 
+                                        T(java.time.Duration).between(booking.startTime, booking.endTime).toHours(), 
+                                        0, 0, 'COMMA')}">1000</span> ₽
+                                </span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="detail-label">Вместимость:</span>
+                                <span class="detail-value" th:text="${booking.meetingRoom.capacity} + ' чел.'">
+                                    10 чел.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="booking-actions">
+
+                            <form th:action="@{'/bookings/' + ${booking.id} + '/cancel'}" method="post"
+                                th:if="${booking.status == 'CONFIRMED' or booking.status == 'PENDING'}">
+                                <button type="submit" class="btn-cancel"
+                                    onclick="return confirm('Вы уверены, что хотите отменить бронирование?')">
+                                    Отменить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${bookings == null or bookings.isEmpty()}" class="no-bookings">
+                <div class="empty-state">
+                    <h3>У вас пока нет бронирований</h3>
+                    <p>Найдите и забронируйте подходящую комнату на главной странице</p>
+                    <a th:href="@{/search}" style="background-color:#2acf32; padding: 7px 15px; border-radius: 4px; color: white; text-decoration: none;">Найти комнату</a>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <a th:href="@{/}" class="apply-btn"><- Вернуться на главную</a>
+        </div>
+    </div>
+</body>
+
+</html>

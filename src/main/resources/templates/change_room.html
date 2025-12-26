@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Изменить переговорную комнату</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}">Поиск</a>
+                <a th:href="@{/bookings}">Бронирования</a>
+                <div th:if="${isAuthenticated}">
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}">Войти</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan">Изменить переговорную комнату</h1>
+            <p class="sub-slogan" th:if="${roomDTO != null}">Редактирование комнаты: <strong
+                    th:text="${roomDTO.name}"></strong></p>
+        </div>
+
+        <div th:if="${errorMessage != null}" class="error-messages">
+            <p th:text="${errorMessage}" class="error-text"></p>
+        </div>
+
+        <div th:if="${successMessage != null}" class="success-message">
+            <p th:text="${successMessage}"></p>
+        </div>
+
+        <div class="form-container">
+            <form th:action="@{/change-room}" th:object="${roomDTO}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="name">Название комнаты *</label>
+                    <input type="text" id="name" th:field="*{name}" required placeholder="Укажите название комнаты">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <textarea id="description" th:field="*{description}"
+                        placeholder="Опишите особенности комнаты"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Адрес</label>
+                    <input type="text" id="address" th:field="*{address}"
+                        placeholder="Введите адрес расположения комнаты">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="capacity">Вместимость *</label>
+                        <input type="number" id="capacity" th:field="*{capacity}" required min="1"
+                            placeholder="Количество человек">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cost">Стоимость (₽/час) *</label>
+                        <input type="number" id="cost" th:field="*{cost}" required min="0" step="0.01"
+                            placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="isAvailable" th:field="*{isAvailable}">
+                    <label for="isAvailable">Доступна для бронирования</label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="apply-btn">Сохранить изменения</button>
+                    <a th:href="@{/search}" class="reset-btn">Отмена</a>
+
+
+                </div>
+
+                <div class="form-hint">
+                    <p>* Обязательные поля для заполнения</p>
+                </div>
+            </form>
+            <div th:if="${isAuthenticated and userRole == 'ADMIN'}">
+                <form th:action="@{'/delete/' + ${roomDTO.id}}" method="post" style="display: inline;">
+                    <input type="hidden" />
+                    <button type="submit" class="delete-btn"
+                        onclick="return confirm('Вы уверены, что хотите удалить эту комнату?')">
+                        Удалить комнату
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

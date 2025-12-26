@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск переговорных</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}" class="active">Поиск</a>
+                <a th:href="@{/bookings}">Бронирования</a>
+                <div th:if="${isAuthenticated}">
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}">Войти</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan" th:text="${slogan}">Поиск переговорных комнат</h1>
+        </div>
+
+        <div class="filters">
+            <h3>Фильтры поиска</h3>
+            <form th:action="@{/search}" method="get" id="filterForm">
+                <div class="filter-group">
+                    <label for="minPrice">Цена от (₽):</label>
+                    <input type="number" id="minPrice" name="minPrice" th:value="${param.minPrice}" placeholder="0"
+                        min="0">
+
+                    <label for="maxPrice">Цена до (₽):</label>
+                    <input type="number" id="maxPrice" name="maxPrice" th:value="${param.maxPrice}" placeholder="10000"
+                        min="0">
+                </div>
+
+                <div class="filter-group">
+                    <label for="minCapacity">Вместимость от:</label>
+                    <input type="number" id="minCapacity" name="minCapacity" th:value="${param.minCapacity}"
+                        placeholder="1" min="1">
+
+                    <label for="maxCapacity">Вместимость до:</label>
+                    <input type="number" id="maxCapacity" name="maxCapacity" th:value="${param.maxCapacity}"
+                        placeholder="50" min="1">
+                </div>
+
+                <div class="filter-group">
+                    <label for="availability">Доступность:</label>
+                    <select id="availability" name="available">
+                        <option value="">Все комнаты</option>
+                        <option value="true" th:selected="${param.available == 'true'}">Только доступные</option>
+                        <option value="false" th:selected="${param.available == 'false'}">Только не доступные</option>
+                    </select>
+                </div>
+
+                <div class="buttons-group">
+                    <button type="submit" class="apply-btn">Применить фильтры</button>
+                    <a th:href="@{/search}" class="reset-btn">Сбросить фильтры</a>
+                    <a th:if="${isAuthenticated and userRole == 'ADMIN'}" th:href="@{/add-room}" class="add-btn">
+                        + Добавить комнату
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <h2>Переговорные комнаты</h2>
+        <div class="rooms">
+            <div class="room-card" th:each="room : ${rooms}">
+
+                <h3 class="room-name" th:text="${room.name}">Название комнаты</h3>
+                <div class="room-cost" th:text="'₽' + ${room.cost} + ' / час'">₽1000 / час</div>
+                <div class="room-capacity" th:text="'Вмещает: ' + ${room.capacity} + ' человек'">Вмещает: 10 человек
+                </div>
+                <p class="room-description" th:text="${room.description}">Описание комнаты</p>
+                <div th:if="${room.isAvailable}" class="available">&#10003; Доступна для бронирования</div>
+                <div th:unless="${room.isAvailable}" class="not-available">&#10005; Временно не доступна</div>
+
+                <div class="booking-actions">
+                    <a th:if="${isAuthenticated and room.isAvailable}" th:href="@{'/bookings/create/' + ${room.id}}"
+                        class="book-btn">
+                        Забронировать
+                    </a>
+
+                    <div th:unless="${isAuthenticated}" class="auth-required">
+                        <a th:href="@{/login}" class="book-btn disabled">
+                            Войдите для бронирования
+                        </a>
+
+                    </div>
+
+                    <div th:if="${not room.isAvailable and isAuthenticated}" class="room-unavailable">
+                        <button class="book-btn disabled" disabled>
+                            Недоступна
+                        </button>
+                    </div>
+                    <a th:if="${isAuthenticated and (userRole== 'ADMIN' or userRole == 'MODERATOR')}" class="change-btn"
+                        th:href="@{'/change-room/' + ${room.id}}">
+                        Изменить
+                    </a>
+                </div>
+            </div>
+
+            <div class="room-card" th:if="${rooms != null && rooms.size() == 0}">
+                <h3>Комнаты не найдены</h3>
+                <p>По вашему запросу комнат не найдено. Попробуйте изменить параметры фильтра.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}">Поиск</a>
+                <a th:href="@{/bookings}">Бронирования</a>
+                <a th:href="@{/profile}" class="active">Профиль</a>
+
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan">Профиль пользователя</h1>
+        </div>
+
+        <div class="profile-container">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h2>Данные профиля</h2>
+                </div>
+
+                <div class="profile-info">
+                    <div class="info-row">
+                        <span class="info-label">Имя пользователя:</span>
+                        <span class="info-value" th:text="${user.username}">username</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value" th:text="${user.email}">email@example.com</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Роли:</span>
+                        <span class="info-value">
+                            <span th:each="role, iterStat : ${user.roles}"
+                                th:text="${role} + (${not iterStat.last} ? ', ' : '')">
+                                ROLE_USER
+                            </span>
+                        </span>
+                    </div>
+                    <div th:if="${isAuthenticated}">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="logout-btn">Выйти</button>
+                        </form>
+                    </div>
+                    <div th:unless="${isAuthenticated}">
+                        <a th:href="@{/login}">Войти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

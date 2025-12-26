@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Переговорные комнаты</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="simple-nav">
+            <div class="nav-menu">
+                <a th:href="@{/}" class="active">Главная</a>
+                <a th:href="@{/search}">Поиск</a>
+                <a th:href="@{/bookings}">Бронирования</a>
+
+                <div th:if="${isAuthenticated}">
+                    <!-- <a th:href="@{/logout}">Выйти</a> -->
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}">Войти</a>
+                </div>
+
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1 class="slogan" th:text="${slogan}">Заголовок слогана</h1>
+        </div>
+
+        <h2>Наши комнаты</h2>
+        <div class="rooms">
+            <div class="room-card" th:each="room : ${rooms}">
+                <h3 class="room-name" th:text="${room.name}">Название комнаты</h3>
+                <div class="room-cost" th:text="'₽' + ${room.cost} + ' / час'">₽1000 / час</div>
+                <div class="room-capacity" th:text="'Вмещает: ' + ${room.capacity} + ' человек'">Вмещает: 10 человек
+                </div>
+                <p class="room-description" th:text="${room.description}">Описание комнаты</p>
+                <div th:if="${room.isAvailable}" class="available">&#10003; Доступна</div>
+                <div th:unless="${room.isAvailable}" class="not-available">&#10005; Не доступна</div>
+                <div class="booking-actions">
+                    <a th:if="${isAuthenticated and room.isAvailable}" th:href="@{'/bookings/create/' + ${room.id}}"
+                        class="book-btn">
+                        Забронировать
+                    </a>
+
+                    <div th:unless="${isAuthenticated}" class="auth-required">
+                        <a th:href="@{/login}" class="book-btn disabled">
+                            Войдите для бронирования
+                        </a>
+                    </div>
+
+                    <div th:if="${not room.isAvailable and isAuthenticated}" class="room-unavailable">
+                        <button class="book-btn disabled" disabled>
+                            Недоступна
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="description">
+            <h2>О нас</h2>
+            <p th:text="${description}">Основной текст описания</p>
+        </div>
+    </div>
+</body>
+
+</html>
